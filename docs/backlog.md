@@ -50,8 +50,6 @@ como 4.2 são de `docs/relatorio-bugs-dev.md`.
 
 ### CI e produção
 
-- [ ] **PR da `NewSkills`** — esperado: `npm test` verde no Linux, Node 22 e
-      Python 3.12, com a paridade **executada** (não pulada) e dentro do tempo.
 - [ ] **Unitários instáveis** — rodar `npm run test:unit` 10 vezes. Esperado:
       nenhuma falha (`cleanup.test.js` e `loopPartida.test.js` dependem de tempo).
 - [ ] **E2E** — `npm run test:e2e` nesta branch.
