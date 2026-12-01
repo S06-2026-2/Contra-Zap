@@ -71,10 +71,18 @@ Na prática, antes de encerrar qualquer tarefa que alterou arquivos:
 ## Regras rápidas de trabalho
 
 - Leia `docs/projeto/convencoes.md` antes de mudar código.
-- **Antes de executar ou recomendar** uma mudança, busque o assunto em
-  `docs/backlog.md`: se já está lá, parta do item; se há item vizinho, ofereça
-  juntar, sem juntar por conta própria. **Ao terminar**, tire o que foi resolvido
-  e verificado e registre o problema achado fora do escopo (skill `backlog`).
+- **Backlog sempre que der** — `docs/backlog.md` é a lista do que falta, e toda
+  leitura ou edição dele passa pela skill `backlog` (carregue antes, mesmo
+  para uma mudança pequena). Antes de executar ou recomendar uma mudança:
+  1. busque o assunto no backlog; se já está lá, parta do item;
+  2. se há item vizinho (mesmo arquivo ou mesma causa), sugira juntar, sem
+     juntar por conta própria;
+  3. se a mudança deixa algo para depois, pergunte se a pessoa quer registrar;
+  4. se não há item, pergunte se registra ou faz direto. "Faz direto" é uma
+     resposta válida: siga sem registrar.
+
+  Ao terminar, tire o que foi resolvido e verificado e diga o que entrou,
+  saiu ou mudou. `tests/docs/backlog.test.js` confere o formato no `npm test`.
 - Respeite as camadas: `game/` sem rede; só `conexao/socketServer.js` conhece
   socket.io; só `conexao/db.js` fala SQL.
 - Nunca escreva nome de evento/código de erro como string — importe de

@@ -12,6 +12,7 @@ o mapa.
 | `tests/bots/` | `node --test` | `npm test` | sim |
 | `tests/docs/asyncapi.test.js` | `node --test` | `npm test` | sim |
 | `tests/docs/agentes.test.js` | `node --test` | `npm test` | sim |
+| `tests/docs/backlog.test.js` | `node --test` | `npm test` | sim |
 | `tests/paridade/motores.test.js` | `node --test` + Python 3 | `npm test` | sim |
 | `game/*.test.js`, `conexao/*.test.js` | `node --test` | `npm test` / `npm run test:unit` | sim (o primeiro import é `tests/helpers/ambiente.js`, que isola o banco) |
 | `tests/e2e/*.spec.js` | Playwright | `npm run test:e2e` (1ª vez: `npx playwright install chromium`) | sim (contra o container Docker) |
@@ -71,6 +72,13 @@ existam. Ficam de fora: blocos de código, arquivos sem extensão (`Dockerfile`)
 ou de extensão que a regex `CAMINHO` não lista, e os outros documentos
 (`README.md`, `DEV.md`, `conexao/PROTOCOLO.md`). Um caminho curto passa se
 qualquer arquivo ou pasta terminar com ele. Não julga se o texto está certo.
+
+`tests/docs/backlog.test.js` confere o `docs/backlog.md` contra o formato da
+skill `backlog`: item com até 4 linhas; em "Testes a fazer", caixa e nome em
+negrito, sem prioridade; nas outras seções, 🔴, 🟡 ou 🟢 no começo; e
+caminhos citados entre crases que existem (item que cita a branch
+`StashedFronts` fica fora dessa conferência). Não julga evidência nem se o
+item já foi resolvido.
 
 `tests/docs/asyncapi.test.js` exige que todo evento de `conexao/eventos.js`
 tenha canal em `docs/asyncapi.yaml` (e vice-versa) e que os números do

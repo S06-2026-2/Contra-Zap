@@ -20,7 +20,10 @@ ler tudo.
 | o mesmo item | é a própria tarefa; use o que está escrito e trate no passo 2 |
 | item vizinho (mesmo arquivo ou mesma causa) | ofereça em uma linha e **só junte com o ok da pessoa** |
 | item em "PIN" | avise que foi adiado de propósito antes de recomendar |
-| nada | siga |
+| nada | pergunte se registra antes ou faz direto; "faz direto" vale, siga sem registrar |
+
+A mudança deixa algo para depois (passo seguinte, retreino, teste na tela)?
+Pergunte se a pessoa quer registrar; não registre sem o ok.
 
 ## 2. Ao terminar
 

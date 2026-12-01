@@ -78,6 +78,13 @@ como 4.2 são de `docs/relatorio-bugs-dev.md`.
 
 Legenda: 🔴 atrapalha jogar / bug · 🟡 falta informação, robustez · 🟢 polimento.
 
+### Prioridade — fazer primeiro
+
+- [ ] 🔴 **Treino com a regra errada na rodada de 1 carta** (`training/env_bridge.js`,
+      `harness_nativo.py`, `harness_round1.py`) — as máscaras proíbem o último
+      de fechar a soma; o jogo permite (`GameController.apostar`). A rede
+      `round1.json` nunca treinou essa aposta. Corrigir, testar e retreinar.
+
 ### Mobile (meetfront1)
 
 - [ ] 🟡 Animações contra manilha.
@@ -102,16 +109,12 @@ Legenda: 🔴 atrapalha jogar / bug · 🟡 falta informação, robustez · 🟢
 ### Motor, bots e produção
 
 - [ ] 🟡 **Rede de RL só treinou com 4 assentos** (`bots/BotBrain.js`,
-      `training/`) — joga em salas de 2 a 6 via `ajustarParaModelo()`
-      (encaixe/corte de assento), o que cobre 2–3 bem mas deixa 5–6 fora da
-      distribuição de treino (jogada coerente, mas fraca). Falta treinar com
+      `training/`) — `ajustarParaModelo()` encaixa/corta assentos: 2–3 vai bem,
+      5–6 fica fora do treino (jogada coerente, mas fraca). Falta treinar com
       nº de assentos variável ou uma rede dedicada a 5–6.
 - [ ] 🟡 Subir o servidor num ambiente de verdade, com sockets web
       funcionando fora da rede local (hoje só foi testado em `localhost`).
 - [ ] 🟡 Banco de testes em produção.
-- [ ] 🟡 **Máscara de aposta da rodada de 1 carta** — as máscaras do
-      treino proíbem o último a apostar de fechar a soma; o jogo permite.
-      Corrigir muda o treino da rodada cega (avaliar retreino).
 
 ### Código
 
@@ -125,10 +128,9 @@ Fica pra depois de propósito: pro escopo e tipo de sistema, o custo de fazer
 não parece compensar o ganho agora.
 
 - 🟢 `Player.rate` / ranking: existe desde sempre (banco, classe,
-  getter/setter) mas nunca é lido nem atualizado em lugar nenhum. No melhor
-  dos casos é a última coisa que fazemos no projeto; no pior, nunca usamos.
-  Juntar gente de nível parecido em salas ranqueadas depende disso e cai na
-  mesma categoria.
+  getter/setter) mas nunca é lido nem atualizado. No melhor caso é a última
+  coisa que fazemos; no pior, nunca usamos. Salas ranqueadas (juntar gente
+  de nível parecido) dependem disso e caem na mesma categoria.
 - 🟡 Placar/histórico entre partidas (não só o hp da partida atual) e persistir
   qualquer coisa além de conta de usuário (`banco.sqlite` só guarda nome +
   hash de senha hoje — salas, placar, quem jogou o quê vivem só na memória e
@@ -251,7 +253,7 @@ regra, visual ardósia). Layout de celular (`meetfront1/modoMobile.js`).
 - [ ] 🟡 **Jogada automática por timeout** (`jogadaAutomatica`) — só vai pro
       histórico; nenhum aviso na mesa. O timeout de **aposta** nem emite o evento
       (`_aguardarApostaOuTimeout`).
-- [ ] 🟢 **Dica do bot** — arcade tem (`sugestaoBot` + `dicaBot.js`); aqui
+- [ ] 🟢 **Dica do bot** — arcade tem (`sugestaoBot` + `dicaBot.js`, na `StashedFronts`); aqui
       entraria como contorno na carta da mão e no número do popup de aposta.
 - [ ] 🟢 **Sons** — só o tique da contagem toca; arcade toca `somArcade.js`
       em carta, sua vez, aposta, vaza, eliminado, vitória, erro e chat.

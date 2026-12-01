@@ -46,6 +46,7 @@ tests/
   docs/
     asyncapi.test.js     -> a spec cobre o protocolo inteiro (sem servidor, sem socket)
     agentes.test.js      -> skills têm SKILL.md e a doc de agentes só cita arquivos que existem
+    backlog.test.js      -> docs/backlog.md no formato da skill backlog (tamanho, prioridade, caminhos)
   paridade/
     motores.test.js      -> as mesmas partidas no motor JS e no Python (precisa de Python 3)
   e2e/                     (Playwright — navegador de verdade; fora do `npm test`)
