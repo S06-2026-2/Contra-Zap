@@ -1,6 +1,6 @@
 ---
 name: testes
-description: Escrever, rodar e depurar os testes automatizados do Contra ZAP — testes de API do protocolo socket.io (tests/api/) e, mais pra frente, E2E de navegador. Use ao criar teste novo, ao investigar teste que falha ou fica intermitente, ao mexer em conexao/ ou game/ (que exige atualizar o contrato testado), ou ao adicionar/alterar um evento do PROTOCOLO.md.
+description: Escrever, rodar e depurar os testes automatizados do Contra ZAP — API do protocolo socket.io (tests/api/), E2E de navegador com Playwright (tests/e2e/) e unitários (game/ e conexao/). Use ao criar teste novo, ao investigar teste que falha ou fica intermitente, ao mexer em conexao/ ou game/ (que exige atualizar o contrato testado), ou ao adicionar/alterar um evento do PROTOCOLO.md.
 ---
 
 # Testes do Contra ZAP
@@ -30,6 +30,7 @@ tests/
     ambiente.js    -> isola DB_PATH/JWT_SECRET (banco temporário por processo)
     servidor.js    -> subirServidor(): o Server.js real, porta efêmera, tempos curtos
     cliente.js     -> ClienteDeTeste: ack como Promise + buffer de eventos
+    loopVivo.js    -> manterLoopVivo(): segura o event loop p/ teste que espera timer unref do motor
     protocolo.js   -> atalhos: convidado(), salaCheia(), partidaEmAndamento(), jogarSozinho()
   api/
     health.test.js       -> o endpoint HTTP
@@ -45,6 +46,10 @@ tests/
     mesaGrande.test.js   -> o bot não abandona a rede em mesa de 5/6 (vigia o console.warn)
   docs/
     asyncapi.test.js     -> a spec cobre o protocolo inteiro (sem servidor, sem socket)
+    agentes.test.js      -> skills têm SKILL.md e a doc de agentes só cita arquivos que existem
+    backlog.test.js      -> docs/backlog.md no formato da skill backlog (tamanho, prioridade, caminhos)
+  paridade/
+    motores.test.js      -> as mesmas partidas no motor JS e no Python (precisa de Python 3)
   e2e/                     (Playwright — navegador de verdade; fora do `npm test`)
     fixtures.js          -> Jogador: contexto isolado + login + criarSala/apostar/jogar pela UI
                             (tela inicial/PopupLogin -> Lobby arcade -> mesa do meetfront2)
@@ -52,6 +57,8 @@ tests/
     sala.spec.js         -> 2 jogadores reais: roster nas duas telas, forçar início, sair
     partida.spec.js      -> 1 humano + 1 bot: mão, aposta só na vez, carta sai da mão
     reconexao.spec.js    -> F5 volta pro jogo; banner de rede
+game/*.test.js, conexao/*.test.js -> unitários (também no `npm test`); o primeiro
+                      import é `tests/helpers/ambiente.js`, que isola o banco
 playwright.config.js -> sobe o Server.js na 3100 com banco temporário
 postman/           -> coleção do /health + guia de exploração manual do socket.io
 docs/              -> openapi.yaml (2 rotas HTTP) + asyncapi.yaml (51 eventos)
@@ -64,8 +71,9 @@ escrever helper novo, quase sempre já existe o que você precisa.
 ## Rodar
 
 ```
-npm test              # tudo
+npm test              # tudo, menos E2E
 npm run test:api      # só tests/api/
+npm run test:unit     # só game/ e conexao/
 npm run test:watch    # re-roda ao salvar
 node --test tests/api/salas.test.js                    # um arquivo
 node --test --test-name-pattern="SALA_CHEIA" tests/api/ # um teste
@@ -78,6 +86,10 @@ npx playwright test -g "F5"                       # um teste pelo nome
 
 E2E fica fora do `npm test` de propósito (sobe navegador, é lento). Na
 primeira vez: `npx playwright install chromium`.
+
+**Node do CI é o 22** (`.nvmrc`). Se `node -v` local for outro, rode antes do
+push: `npx -y -p node@22 node --test --test-timeout=60000 "tests/**/*.test.js" "game/*.test.js" "conexao/*.test.js"`.
+O 24 aceita coisa que o 22 cancela (ver `tests/helpers/loopVivo.js`).
 
 Cada arquivo roda num processo próprio, em paralelo, com um `banco.sqlite`
 temporário só dele. O `banco.sqlite` e o `jwt.secret` de quem está
@@ -190,19 +202,8 @@ Três métodos cobrem quase tudo:
 
 ## Ao mexer no protocolo
 
-Mudou/adicionou evento em `conexao/`? Na mesma mudança:
-
-1. `conexao/eventos.js` — o nome e o comentário do payload.
-2. `conexao/PROTOCOLO.md` — payload, pré-condição, ack de sucesso e **todos**
-   os erros possíveis.
-3. `tests/api/` — o caminho feliz e cada código de erro novo.
-4. `docs/asyncapi.yaml` — o canal, a operação e o schema do payload. O CI
-   valida a *forma*; a *cobertura* é travada por
-   `tests/docs/asyncapi.test.js`, que compara os nomes de `eventos.js` com
-   os canais da spec nos dois sentidos. Esqueceu o canal? `npm test` acusa,
-   apontando o evento pelo nome.
-5. `postman/README.md` e o catálogo `EVENTOS` em `docs/index.html` — a linha
-   na tabela de payloads, se for evento de cliente.
+Mudou ou adicionou evento em `conexao/`? O passo a passo completo está na
+skill `novo-evento`.
 
 Se o teste e o `PROTOCOLO.md` discordarem, **um dos dois é bug** — descubra
 qual antes de mudar o teste pra passar. (Foi assim que apareceu o
@@ -211,7 +212,7 @@ qual antes de mudar o teste pra passar. (Foi assim que apareceu o
 
 ## Checklist antes de commitar
 
-- [ ] `npm test` passa.
+- [ ] `npm test` passa **no Node 22** (o do CI).
 - [ ] Rodei o arquivo novo **3 vezes seguidas** — teste de rede que passa uma
       vez não provou nada.
 - [ ] Nenhum `sleep`/`setTimeout` esperando o servidor agir.
@@ -266,3 +267,7 @@ Regras extras, além das da API:
 - **Rode 3 vezes antes de commitar**, igual à API.
 
 Detalhes de fixture e o histórico de decisões em `references/e2e-playwright.md`.
+
+## Backlog
+
+Antes de executar ou recomendar e ao terminar, siga a skill `backlog`.

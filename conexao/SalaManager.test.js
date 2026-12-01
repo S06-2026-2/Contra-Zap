@@ -1,12 +1,18 @@
 // SalaManager.test.js
 // Testes do degrau 1: só a camada de sala, sem nenhum socket envolvido.
 // Roda com o test runner nativo do Node: `npm test` (ou `node --test`).
+// Primeiro import: aponta DB_PATH/JWT_SECRET pro temporário antes de o projeto ser carregado.
+import '../tests/helpers/ambiente.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { setTimeout as esperar } from 'node:timers/promises';
 import { SalaManager, ErroSala } from './SalaManager.js';
 import { Player } from '../game/Player.js';
 import { CodigosErro } from './eventos.js';
+import { manterLoopVivo } from '../tests/helpers/loopVivo.js';
+
+// Espera timers do motor, que são unref (ver tests/helpers/loopVivo.js).
+manterLoopVivo();
 
 function criarPlayer(id, nome) {
     const player = new Player(nome, 'senha123');
