@@ -6,7 +6,7 @@ Gotchas aprofundados em `.claude/skills/devops/SKILL.md` e
 
 ## Docker
 
-`Dockerfile` multi-stage, **Node 22 Alpine**:
+`Dockerfile` multi-stage, **Node 22 Alpine** (a mesma do `.nvmrc`; o `engines` do `package.json` pede `>=22`, mínimo do `better-sqlite3`):
 
 1. `frontend-builder`: `npm ci` em `public/app`, depois `COPY . .` (o front
    importa `conexao/` e `bots/`) e `npm run build` → `/app/public/dist`.
@@ -41,7 +41,7 @@ cria diretórios).
 ## CI (`.github/workflows/ci.yml`)
 
 Em push/PR para `main`: `docker-build` (imagem exportada como artifact) →
-`test` (`npm ci` + `npm test`, Node 22 e Python 3.12) → em paralelo `docs` (lint OpenAPI
+`test` (`npm ci` + `npm test`, Node do `.nvmrc` e Python 3.12, teto de 20 min) → em paralelo `docs` (lint OpenAPI
 com Redocly, validação AsyncAPI, sobe o servidor e roda Newman na coleção do
 Postman) e `e2e` (roda a imagem com `NODE_ENV=test`, banco temporário e rate
 limits altos na porta 3100; Playwright com `E2E_SERVIDOR_EXTERNO=true`).

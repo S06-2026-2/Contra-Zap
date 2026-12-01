@@ -11,6 +11,10 @@ import assert from 'node:assert/strict';
 import { GameController } from './GameController.js';
 import { Bot } from '../bots/Bot.js';
 import { duracaoCartaJogada, duracaoDistribuicaoEVira } from './animacoesFront.js';
+import { manterLoopVivo } from '../tests/helpers/loopVivo.js';
+
+// Espera timers do motor, que são unref (ver tests/helpers/loopVivo.js).
+manterLoopVivo();
 
 // Dois humanos, rodada de 1 carta, distribuição fixa curta (a espera por
 // confirmação só vale da SEGUNDA aposta em diante — a primeira espera o

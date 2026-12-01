@@ -167,7 +167,7 @@ Quando `docker compose up` falhar ou o container ficar reiniciando:
 ## CI/CD (GitHub Actions)
 
 Pipeline em `.github/workflows/ci.yml`, a cada push/PR pra `main`:
-`docker-build` → `test` (`npm test`, Node 22 e Python 3.12) → `docs` e `e2e` em paralelo.
+`docker-build` → `test` (`npm test`, Node do `.nvmrc` e Python 3.12, teto de 20 min) → `docs` e `e2e` em paralelo.
 O que cada job faz, e por que o `e2e` é fixo em `ubuntu-24.04`, está em
 `docs/projeto/infra.md`.
 

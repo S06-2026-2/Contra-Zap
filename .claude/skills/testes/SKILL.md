@@ -30,6 +30,7 @@ tests/
     ambiente.js    -> isola DB_PATH/JWT_SECRET (banco temporário por processo)
     servidor.js    -> subirServidor(): o Server.js real, porta efêmera, tempos curtos
     cliente.js     -> ClienteDeTeste: ack como Promise + buffer de eventos
+    loopVivo.js    -> manterLoopVivo(): segura o event loop p/ teste que espera timer unref do motor
     protocolo.js   -> atalhos: convidado(), salaCheia(), partidaEmAndamento(), jogarSozinho()
   api/
     health.test.js       -> o endpoint HTTP
@@ -85,6 +86,10 @@ npx playwright test -g "F5"                       # um teste pelo nome
 
 E2E fica fora do `npm test` de propósito (sobe navegador, é lento). Na
 primeira vez: `npx playwright install chromium`.
+
+**Node do CI é o 22** (`.nvmrc`). Se `node -v` local for outro, rode antes do
+push: `npx -y -p node@22 node --test --test-timeout=60000 "tests/**/*.test.js" "game/*.test.js" "conexao/*.test.js"`.
+O 24 aceita coisa que o 22 cancela (ver `tests/helpers/loopVivo.js`).
 
 Cada arquivo roda num processo próprio, em paralelo, com um `banco.sqlite`
 temporário só dele. O `banco.sqlite` e o `jwt.secret` de quem está
@@ -207,7 +212,7 @@ qual antes de mudar o teste pra passar. (Foi assim que apareceu o
 
 ## Checklist antes de commitar
 
-- [ ] `npm test` passa.
+- [ ] `npm test` passa **no Node 22** (o do CI).
 - [ ] Rodei o arquivo novo **3 vezes seguidas** — teste de rede que passa uma
       vez não provou nada.
 - [ ] Nenhum `sleep`/`setTimeout` esperando o servidor agir.

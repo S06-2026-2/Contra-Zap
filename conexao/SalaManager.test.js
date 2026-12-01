@@ -9,6 +9,10 @@ import { setTimeout as esperar } from 'node:timers/promises';
 import { SalaManager, ErroSala } from './SalaManager.js';
 import { Player } from '../game/Player.js';
 import { CodigosErro } from './eventos.js';
+import { manterLoopVivo } from '../tests/helpers/loopVivo.js';
+
+// Espera timers do motor, que são unref (ver tests/helpers/loopVivo.js).
+manterLoopVivo();
 
 function criarPlayer(id, nome) {
     const player = new Player(nome, 'senha123');

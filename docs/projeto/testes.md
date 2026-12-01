@@ -18,6 +18,14 @@ o mapa.
 | `tests/e2e/*.spec.js` | Playwright | `npm run test:e2e` (1ª vez: `npx playwright install chromium`) | sim (contra o container Docker) |
 | `training/python/test_*.py` | `unittest` na venv | em `training/python`: `..\.venv\Scripts\python.exe -m unittest test_seed -v` | não |
 
+## Versão do Node
+
+O CI roda o Node do `.nvmrc` (22) nos três jobs; o `engines` do `package.json`
+aceita `>=22`. Com outra versão local, rode também no 22 antes do push, com o
+mesmo `--test-timeout=60000` do `npm test` (derruba em 60 s um teste que segure
+o event loop):
+`npx -y -p node@22 node --test --test-timeout=60000 "tests/**/*.test.js" "game/*.test.js" "conexao/*.test.js"`.
+
 ## Como os testes de API funcionam
 
 - `tests/helpers/ambiente.js` roda **antes** de qualquer módulo do projeto e
@@ -29,6 +37,9 @@ o mapa.
 - `tests/helpers/cliente.js` → `ClienteDeTeste`: ack como Promise com timeout
   e buffer de **todos** os eventos desde a conexão (`esperar()` olha o que já
   chegou) — evita corrida com eventos que chegam antes do ack.
+- `tests/helpers/loopVivo.js` → `manterLoopVivo()`: segura o event loop
+  enquanto o arquivo roda. Use em teste que espera timer do motor (são
+  `unref`); sem ele, o Node 22 cancela o teste (o Node 24 não).
 - `tests/helpers/protocolo.js` → atalhos só via protocolo: `convidado()`,
   `salaCheia()`, `partidaEmAndamento()`, `jogarSozinho()`, `nomeUnico()`.
 - Sempre importe nomes de evento/erro de `conexao/eventos.js`.
