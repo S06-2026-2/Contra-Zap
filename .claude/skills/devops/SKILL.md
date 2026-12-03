@@ -182,9 +182,10 @@ O que cada job faz, e por que o `e2e` é fixo em `ubuntu-24.04`, está em
 ## Deploy (Railway)
 
 Produção roda no Railway (sem cold start, importante pra WebSocket). O deploy
-é feito por `.github/workflows/deploy-noturno.yml`: toda noite, ou manual, só
-com commit novo e CI verde. Funcionamento e secrets em
-`docs/projeto/infra.md`.
+é feito por `.github/workflows/deploy.yml`: logo depois do CI verde num push na
+`main`, toda noite como reserva, ou manual — só com commit novo, CI verde e sem
+trava de rollback. Desfazer um deploy: skill `rollback` (`rollback.yml`).
+Funcionamento, tags e secrets em `docs/projeto/infra.md`.
 
 Variável mínima na plataforma: `NODE_ENV=production`. `PORT` é injetada
 pela plataforma e lida pelo `Server.js`. As demais estão na tabela de

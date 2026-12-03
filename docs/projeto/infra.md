@@ -51,14 +51,42 @@ O job `e2e` roda em `ubuntu-24.04` fixo, não `ubuntu-latest`: o
 o Playwright, confira o suporte antes de voltar pro `latest`. Os outros jobs
 seguem em `ubuntu-latest`.
 
-## Deploy (`.github/workflows/deploy-noturno.yml`)
+## Deploy (`.github/workflows/deploy.yml`)
 
 O deploy automático do Railway não funciona em repositório de organização,
-então existe um workflow agendado: todo dia às **03:00 de Brasília** (06:00
-UTC) ou manual (`workflow_dispatch`, com opção `forcar`). Ele compara `HEAD`
-da `main` com a tag `ultimo-deploy`; se há commit novo **e** o CI está verde
-nesse commit, roda `railway up --service ... --ci` e move a tag. Precisa do
-secret `RAILWAY_TOKEN` (e opcionalmente da variável `RAILWAY_SERVICE`).
+então quem publica é um workflow. Ele dispara:
+
+- **depois do CI** (`workflow_run`): o CI terminou verde num push na `main`
+  (ex.: merge de PR). É o caminho normal; o merge chega à produção em ~5 min
+  (~4 do CI + ~1 do `railway up`). Se a `main` já avançou de novo, ele pula e
+  deixa o deploy para o CI do commit mais novo;
+- **todo dia às 03:00 de Brasília** (06:00 UTC), como reserva. O GitHub atrasa
+  o cron em horas;
+- **à mão** (`workflow_dispatch`), com a opção `forcar`.
+
+Ele compara `HEAD` da `main` com a tag `ultimo-deploy`; se há commit novo,
+o CI está verde nesse commit e não há trava de rollback, roda
+`railway up --service ... --ci`, move `deploy-anterior` para o que estava no
+ar e `ultimo-deploy` para o commit novo. Precisa do secret `RAILWAY_TOKEN` (e
+opcionalmente da variável `RAILWAY_SERVICE`). `forcar` ignora CI, novidade e
+trava.
+
+## Rollback (`.github/workflows/rollback.yml`)
+
+Só à mão (`gh workflow run rollback.yml [-f alvo=<sha|tag>]`); passo a passo
+na skill `rollback`. Publica de novo `deploy-anterior` (ou o `alvo`) sem
+esperar CI, em ~1 min, e:
+
+| Tag | Depois do rollback |
+|---|---|
+| `ultimo-deploy`, `rollback-para` | o commit restaurado |
+| `rollback-de` | o que estava no ar (mantida se já havia rollback em aberto) |
+
+Enquanto `rollback-de` existir, o `deploy.yml` só publica quando cada commit
+de primeiro nível de `rollback-para..rollback-de` (os merges) tiver um commit
+na `main` com "This reverts commit <sha>"; nesse deploy as duas tags são
+apagadas. Sem isso, o próximo deploy publicaria de novo o que foi desfeito.
+Deploy e rollback dividem o grupo de concorrência `deploy-railway`.
 
 ## Observabilidade
 
