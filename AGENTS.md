@@ -98,7 +98,7 @@ Na prática, antes de encerrar qualquer tarefa que alterou arquivos:
   `conexao/eventos.js`.
 - Módulos compartilhados com o front (`conexao/limites.js`, `conexao/loja.js`,
   `conexao/chat/mensagensChat.js`, `bots/modelosBot.js`, `bots/rede.js`,
-  `bots/observacao.js`) devem continuar puros (sem `node:*`).
+  `bots/observacao.js`, `game/temposPadrao.js`) devem continuar puros (sem `node:*`).
 - Testes: `npm test` (API/bots/docs/paridade/unitários), `npm run test:unit` (só os
   unitários de `game/` e `conexao/`), `npm run test:e2e` (Playwright). Ao mexer
   em `conexao/` ou `game/`, use a skill `testes`; para mudar regra do jogo,

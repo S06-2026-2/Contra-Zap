@@ -17,14 +17,27 @@ const labsTemporarios = Object.fromEntries(
   }),
 )
 
-const caminho = window.location.pathname
-const Lab = caminho === '/lab' ? LabCerebro : labsTemporarios[caminho]
+// /apresentacao abre a apresentação sobre skills e agentes (abertura com uma
+// partida de verdade e depois o fluxograma); /apresentacao/fluxo vai direto
+// ao fluxograma. Sob demanda, como o /lab.
+const Apresentacao = lazy(() => import('./apresentacao/Apresentacao.jsx'))
+// /apresentacao/partida: a partida local que a apresentação abre em iframe.
+const PartidaLocal = lazy(() => import('./apresentacao/PartidaLocal.jsx'))
+const ROTAS = {
+  '/lab': [LabCerebro],
+  '/apresentacao': [Apresentacao],
+  '/apresentacao/fluxo': [Apresentacao, { inicio: 'fluxo' }],
+  '/apresentacao/partida': [PartidaLocal],
+}
+
+const caminho = window.location.pathname.replace(/\/+$/, '') || '/'
+const [Lab, propsLab] = ROTAS[caminho] ?? [labsTemporarios[caminho]]
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     {Lab ? (
       <Suspense fallback={null}>
-        <Lab />
+        <Lab {...propsLab} />
       </Suspense>
     ) : (
       <App />

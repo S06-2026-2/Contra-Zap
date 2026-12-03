@@ -24,7 +24,7 @@ redes está em `training/` (ver [treino.md](treino.md)).
 | `modelosBot.js` | catálogo `MODELOS_BOT` (`iniciante` sem rede, `classico` = noite1.json, `veterano` = noite1H.json, `campeao` = slot01.json) e `MODELO_BOT_PADRAO = 'classico'`. **Módulo puro, importado pelo front** (lista de opções ao criar sala) |
 | `observacao.js` | monta o vetor de entrada: 110 números (rodada ≥ 2) ou 22 (rodada cega) + máscaras legais; `ajustarParaModelo()` encaixa mesas de 2–6 no formato de 4 assentos; `ROTULOS_OBS*` descrevem cada posição. Puro (usado também pelo `/lab` do front) |
 | `rede.js` | forward pass (`RedeAtorCritico`: tronco 2×Linear+ReLU + cabeças aposta/carta/valor), `argmaxMascarado`. Puro (roda no navegador) |
-| `nn.js` | carrega `bots/models/*.json` do disco (`node:fs`) — só servidor |
+| `nn.js` | carrega `bots/models/*.json` do disco (`node:fs`) — no servidor; na rota `/apresentacao` o `BotBrain` usa o substituto `public/app/src/apresentacao/motorNoNavegador/nn.js` (pesos no pacote da rota) |
 | `models/*.json` | pesos exportados: `round1.json` (rodada cega, comum a todos os modelos com rede) e uma rede por modelo pra rodada ≥ 2 (~2 MB cada) |
 
 ## Duas redes por decisão

@@ -15,6 +15,7 @@ import {
     duracaoApostaFeita, duracaoCartaJogada, duracaoVazaFinalizada, duracaoRodadaFinalizada,
     duracaoEliminacao, duracaoDistribuicaoEVira,
 } from './animacoesFront.js';
+import { ATRASO_BOT_MS_PADRAO } from './temposPadrao.js';
 
 // Quando a última vaga de gente de verdade expira (ver _expirarVaga) e só
 // sobra bot jogando contra bot, não faz sentido segurar o atrasoBotMs normal
@@ -57,7 +58,7 @@ export class GameController extends EventEmitter {
         // bots/BotBrain.js (bot de verdade ou assento tomado por timeout,
         // ver PlayerGame.bot) — sem isso a mesa inteira de bots resolve uma
         // vaza inteira no mesmo tick, rápido demais pra acompanhar na UI.
-        this.atrasoBotMs = atrasoBotMs ?? 2_000;
+        this.atrasoBotMs = atrasoBotMs ?? ATRASO_BOT_MS_PADRAO;
         // Quanto tempo (real) uma vaga fica reservada depois de virar bot
         // (jogadorExpulsoPorInatividade, por inatividade real ou
         // abandonarPartida) antes de expirar de vez — ver

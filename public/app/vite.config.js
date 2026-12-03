@@ -1,9 +1,30 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { fileURLToPath } from 'node:url'
+
+// A rota /apresentacao roda o motor de verdade (game/GameController.js e
+// bots/BotBrain.js) no navegador. Só três imports deles são de Node; este
+// plugin troca esses três pelos substitutos de src/apresentacao/motorNoNavegador/,
+// e só quando quem importa é o motor — o resto do front não muda.
+const SHIMS = fileURLToPath(new URL('./src/apresentacao/motorNoNavegador/', import.meta.url))
+function motorNoNavegador() {
+  const doMotor = (importador) => /[\\/](game|bots)[\\/][^\\/]+\.js$/.test(importador ?? '')
+  return {
+    name: 'motor-no-navegador',
+    enforce: 'pre',
+    resolveId(fonte, importador) {
+      if (!doMotor(importador)) return null
+      if (fonte === 'node:events') return `${SHIMS}eventos.js`
+      if (fonte === '../observabilidade/metricas.js') return `${SHIMS}metricas.js`
+      if (fonte === './nn.js' && /[\\/]bots[\\/]BotBrain\.js$/.test(importador)) return `${SHIMS}nn.js`
+      return null
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [motorNoNavegador(), react()],
   build: {
     // Sai de public/app/dist (padrão do Vite) pra public/dist — é o que o
     // Server.js serve como estático. `npm run build` aqui dentro é o fluxo

@@ -66,7 +66,7 @@ public/experimento/  playground visual isolado (Vite próprio, não fala com o s
 public/_intro/     página estática antiga de intro (scripts desativados)
 tests/             testes automatizados (ver testes.md)
 docs/              specs da API (OpenAPI/AsyncAPI), playground (npm run docs) e esta documentação
-docs/apresentacao-agentes/  roteiros e fluxogramas das apresentações sobre skills e agentes (`-2` é a continuação)
+docs/apresentacao-agentes/  roteiros e fluxogramas das apresentações sobre skills e agentes (`-2` é a continuação; `roteiro-3.md` é a versão para 4 pessoas com a demo ao vivo); o `fluxograma.html` também abre na rota `/apresentacao`
 postman/           coleção do /health + guia de exploração do socket.io
 .github/workflows/ CI (ci.yml), deploy após o CI (deploy.yml) e rollback (rollback.yml)
 .claude/skills/    skills do projeto e a externa find-skills (ver abaixo)

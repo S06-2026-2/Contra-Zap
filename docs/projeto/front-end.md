@@ -22,6 +22,8 @@ O front importa módulos puros do back pra nunca dessincronizar (por isso
 | `conexao/chat/mensagensChat.js` | `meetfront1/Partida.jsx`, `MesaExperimento.jsx` (catálogo e cooldown) |
 | `bots/modelosBot.js` | `Lobby.jsx`, `MesaExperimento.jsx` (opções de bot) |
 | `bots/rede.js`, `bots/observacao.js`, `game/*` | `lab/` (simulação do cérebro do bot no navegador) |
+| `game/GameController.js`, `bots/BotBrain.js`, `bots/Bot.js`, `conexao/eventos.js`, `game/temposPadrao.js` | `apresentacao/salaLocal.js` (partida de verdade no navegador). Os três imports de Node do motor (`node:events`, `observabilidade/metricas.js`, `bots/nn.js`) viram os substitutos de `apresentacao/motorNoNavegador/`, trocados pelo plugin `motorNoNavegador` do `vite.config.js` só quando quem importa é `game/` ou `bots/` |
+| `docs/apresentacao-agentes/fluxograma.html` (`?raw`) | `apresentacao/Apresentacao.jsx` (fluxograma dentro da rota, sem cópia) |
 
 Esses módulos **não podem** importar `node:*` nem nada de servidor.
 
@@ -29,7 +31,7 @@ Esses módulos **não podem** importar `node:*` nem nada de servidor.
 
 | Caminho | O que é |
 |---|---|
-| `main.jsx` | monta `<App/>` em StrictMode; rota `/lab` → `lab/LabCerebro.jsx`; `labsTemporarios/LabNome.jsx` → `/lab-nome` (só em branches de trabalho; apagar na `main` após merge) |
+| `main.jsx` | monta `<App/>` em StrictMode; rota `/lab` → `lab/LabCerebro.jsx`; `/apresentacao` e `/apresentacao/fluxo` → `apresentacao/Apresentacao.jsx`; `/apresentacao/partida` → `apresentacao/PartidaLocal.jsx`; `labsTemporarios/LabNome.jsx` → `/lab-nome` (só em branches de trabalho; apagar na `main` após merge) |
 | `App.jsx` | máquina de estado das telas: inicial → (login) → salas (Lobby) / customização → partida; reconexão e retomada de sessão |
 | `socket.js` | conexão socket.io única (`io()` na mesma origem), `chamar()` (ack como Promise), estado de conexão (`assinarConexao`), `window.__socket` pra debug |
 | `sessao.js` | `{nome, token}` em **sessionStorage** (por aba, de propósito: várias abas = vários jogadores) |
@@ -41,6 +43,7 @@ Esses módulos **não podem** importar `node:*` nem nada de servidor.
 | `components/meetfront2/` | front atual: `Inicio.jsx` (JOGAR / CUSTOMIZAÇÃO / SAIR), `PopupLogin.jsx` (login em etapas + convidado `Fantasma####`), `Customizacao.jsx` (loja), `Saldo.jsx`, `AvisoFichas.jsx`, `Partida.jsx` (usa a Partida do meetfront1 com `Mesa={MesaExperimento}`), `MesaExperimento.jsx` (**apresentação** da mesa: recebe `estado`/`acoes`, ~4.7k linhas) |
 | `lab/` | `/lab`: partida simulada de 4 bots mostrando o "cérebro" da rede (`LabCerebro.jsx`, `RedeCanvas.jsx`, `simulador.js`) |
 | `labsTemporarios/` | protótipos temporários de branch (ver acima) |
+| `apresentacao/` | `/apresentacao`: capa (fantasminha + 3 cartas + nome), a carta jogada cresce e vira moldura, dentro dela roda uma partida de verdade por 2 rodadas e depois entra o fluxograma; `/apresentacao/fluxo` vai direto, Esc pula a abertura. `Apresentacao.jsx` (capa, voo, moldura; a partida entra num iframe de `/apresentacao/partida` do tamanho da janela, reduzido para o miolo — reduzir uma `<div>` quebraria as posições que a mesa mede com `getBoundingClientRect`), `PartidaLocal.jsx` (a `Partida` do meetfront2 em tela cheia com a sala local; avisa o fim e o Esc por `postMessage`), `abertura.js` (rodadas, ritmo e mensagens combinados entre as duas páginas), `salaLocal.js` (o `GameController` real com 3 bots e o assento "Você"; faz o papel do `socketServer` com um socket local: broadcast, `suaMao`/`maosReveladas` recortados, `animacoesConcluidas`, `apostar`/`jogarCarta`; bots em `ATRASO_BOT_MS_PADRAO ÷ 4`), `motorNoNavegador/` (substitutos de Node, ver acima). Verso, mesa e ritmo mudam junto com o jogo |
 
 CSS escopado por front: `.mf1` (`meetfront1.css`), `.mf2` (`meetfront2.css`,
 `inicio.css`), arcade (`arcade.css`). O nome das pastas é histórico
@@ -50,7 +53,8 @@ ficaram só na branch `StashedFronts`.
 ## Separação lógica × apresentação na partida
 
 `meetfront1/Partida.jsx` é dona do socket e do estado (eventos → `estado`);
-a mesa (`MesaExperimento.jsx`) só desenha e chama `acoes`. Pra mudar
+a mesa (`MesaExperimento.jsx`) só desenha e chama `acoes`. A prop opcional `conexao` (`{ socket, chamar }`)
+troca o socket.io de `src/socket.js`; só a `/apresentacao` passa (partida local). Pra mudar
 comportamento de protocolo, mexa na Partida; pra mudar visual/animação, na
 mesa.
 

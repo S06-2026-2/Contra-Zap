@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { socket, chamar } from '../../socket.js';
+import { socket as socketDoServidor, chamar as chamarDoServidor } from '../../socket.js';
 import { assinarSessaoRetomada } from '../../sessao.js';
 import FiltroTela from './FiltroTela.jsx';
 import { guardarInfoSala, lerInfoSala } from '../arcade/salasInfo.js';
@@ -35,7 +35,11 @@ const PAUSA_VAZA_MS = 1600;
 // `Mesa`: o componente da mesa, com a interface `estado`/`acoes` — é assim
 // que o meetfront2 usa esta Partida com a mesa dele
 // (components/meetfront2/MesaExperimento.jsx).
-export default function Partida({ salaId, jogadoresIniciais, segundosIniciais, reconexao, chatAberto, senha, meuNome, onSairDaSala, onSairDaPartida, onEntrouNaSala, Mesa }) {
+// `conexao`: { socket, chamar } no lugar do socket.io de src/socket.js — só a
+// rota /apresentacao passa (partida local, ver apresentacao/salaLocal.js).
+export default function Partida({ salaId, jogadoresIniciais, segundosIniciais, reconexao, chatAberto, senha, meuNome, onSairDaSala, onSairDaPartida, onEntrouNaSala, Mesa, conexao }) {
+    const socket = conexao?.socket ?? socketDoServidor;
+    const chamar = conexao?.chamar ?? chamarDoServidor;
     // Semeado do ack de criarSala/entrarSala (ou de reconectar, no caminho de
     // reconexão — o ack de reconectar não dispara listaJogadores), não do
     // broadcast de listaJogadores — o primeiro broadcast sai antes desta tela

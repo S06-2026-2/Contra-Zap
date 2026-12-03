@@ -67,8 +67,9 @@ como 4.2 são de `docs/relatorio-bugs-dev.md`.
 - [ ] **`revisor` em diff grande e misturado** — plantar um erro. Esperado: acha.
 - [ ] **Agente sem subagentes** — outra ferramenta seguindo o `AGENTS.md`.
       Esperado: usa o `revisor.md` como checklist.
-- [ ] **Apresentações** — abrir `docs/apresentacao-agentes/fluxograma.html` e
-      `fluxograma-2.html`: teclas 1 a 3, cliques e celular.
+- [ ] **Apresentações** — abrir `/apresentacao` (capa, voo da carta, 2 rodadas da
+      partida real na moldura, fluxograma; Esc e `/apresentacao/fluxo`), o
+      fluxograma (fases 1 a 6, setas) e `fluxograma-2.html` (1 a 3): cliques e celular.
 
 ---
 
