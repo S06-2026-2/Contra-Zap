@@ -1,0 +1,36 @@
+Subagente testador - 2 commits sobre a main (base c4cc58e)
+
+Tudo num arquivo so (testador.mbox), pra nao depender de curinga.
+
+--- no CMD ---
+
+  tar -xf "%USERPROFILE%\Downloads\contra-zap-agente-testador.zip" -C "%USERPROFILE%\Downloads"
+  cd /d C:\Users\felip\OneDrive\"Area de Trabalho"\cz\Contra-Zap
+  git fetch origin
+  git checkout -b agente-testador origin/main
+  git am "%USERPROFILE%\Downloads\agente\testador.mbox"
+  npm test
+  git push -u origin agente-testador
+
+--- se o git am reclamar de rebase-apply ---
+
+  git am --quit
+
+Nunca git am --abort: ele rebobina a branch.
+
+--- o que entra ---
+
+  .claude/agents/testador.md               NOVO - o subagente
+  tests/docs/agentes.test.js               fixa as ferramentas de cada agente
+  AGENTS.md                                chama testador e depois revisor
+  docs/projeto/README.md                   indice
+  docs/projeto/visao-geral.md              tabela e mapa de pastas
+  docs/projeto/convencoes.md               secao "Execucao por agente"
+  docs/projeto/testes.md                   secao "Rodar por agente"
+  .claude/skills/mudar-regra/SKILL.md      passo final cita os dois
+  .claude/skills/novo-evento/SKILL.md      idem, com o npm test de volta
+  docs/apresentacao-agentes/roteiro.md     testador deixa de ser "futuro"
+  docs/apresentacao-agentes/fluxograma.html  idem + tabela de acoes
+
+444 testes passando no Node 22. Duas rodadas de revisao pelo subagente
+revisor, sem bloqueante pendente.
