@@ -52,6 +52,9 @@ tests/
     sala.spec.js         -> 2 jogadores reais: roster nas duas telas, forçar início, sair
     partida.spec.js      -> 1 humano + 1 bot: mão, aposta só na vez, carta sai da mão
     reconexao.spec.js    -> F5 volta pro jogo; banner de rede
+  relatorio/
+    reporterNode.js      -> reporter do node:test que despeja os resultados em JSON
+    gerar.js             -> roda API + E2E e monta relatorio-testes/index.html
 playwright.config.js -> sobe o Server.js na 3100 com banco temporário
 postman/           -> coleção do /health + guia de exploração manual do socket.io
 docs/              -> openapi.yaml (2 rotas HTTP) + asyncapi.yaml (51 eventos)
@@ -74,6 +77,9 @@ npm run test:e2e                                  # E2E inteiro (~40s)
 npm run test:e2e:ui                               # modo interativo, pra depurar
 npx playwright test tests/e2e/partida.spec.js     # um spec
 npx playwright test -g "F5"                       # um teste pelo nome
+
+npm run test:relatorio                            # API + E2E -> relatorio-testes/index.html
+npm run test:relatorio -- api                     # (ou -- e2e) só uma das suítes
 ```
 
 E2E fica fora do `npm test` de propósito (sobe navegador, é lento). Na
