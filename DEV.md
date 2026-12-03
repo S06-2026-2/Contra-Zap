@@ -27,7 +27,9 @@ O código do front fica todo em `public/app/src`:
 - `socket.js` — conexão com o back-end via socket.io-client.
 - `sessao.js` — persistência da sessão (sessionStorage) e retomada depois de
   reconexão/F5.
-- Sem rotas além dos labs (ver `main.jsx`): `/lab` (cérebro do bot) e os
+- Sem rotas além dos labs e da apresentação (ver `main.jsx`): `/lab` (cérebro
+  do bot), `/apresentacao` (abertura + fluxograma; `/apresentacao/fluxo` direto;
+  `/apresentacao/partida` é a partida que ela abre em iframe) e os
   labs temporários de `labsTemporarios/` (`LabNome.jsx` vira `/lab-nome`).
   Esses ficam só nas branches de trabalho: depois do merge, a pasta é
   apagada na `main` à mão e a branch fica guardada com ela. Tela inicial,

@@ -31,11 +31,14 @@ GameController  (EventEmitter; sala de espera + loop assíncrono da partida)
 | `rng.js` | `criarRng(seed)` (mulberry32; sem seed = `Math.random`) e `embaralharComRng()` (Fisher-Yates). Mesmo algoritmo em `training/python/motor/rng.py` |
 | `idEfemero.js` | contador **único** de ids negativos pra bots e convidados (não colidem com ids do SQLite) |
 | `animacoesFront.js` | duração (ms) das animações do front por evento — o servidor usa pra estimar até quando a tela está ocupada |
+| `temposPadrao.js` | tempos padrão que o front também lê (`ATRASO_BOT_MS_PADRAO`); puro, sem `node:*` |
 | `GameController.js` | ver abaixo |
 
 ## GameController
 
-Dono da sala de espera e da partida. Configurado no construtor (todos com
+Dono da sala de espera e da partida. Também roda no navegador, na rota
+`/apresentacao` (ver [front-end.md](front-end.md)): import novo de Node aqui
+precisa de substituto em `public/app/src/apresentacao/motorNoNavegador/`. Configurado no construtor (todos com
 default de produção; testes passam valores curtos):
 
 | Opção | Default | Para quê |
@@ -47,7 +50,7 @@ default de produção; testes passam valores curtos):
 | `tempoTurnoMs` | 20 000 | tempo por turno antes do automático |
 | `limiteInatividadeMs` | 90 000 | sem ação real → socket expulso da sala |
 | `tempoReservaMs` | 150 000 | vaga reservada pra reconectar |
-| `atrasoBotMs` | 2 000 | pausa antes do bot decidir (pra UI acompanhar) |
+| `atrasoBotMs` | 2 000 (`ATRASO_BOT_MS_PADRAO`) | pausa antes do bot decidir (pra UI acompanhar) |
 | `pausaVazaMs` / `pausaRodadaMs` | 1 600 / 2 000 | folga entre vazas / rodadas pras animações |
 | `limiteSeguraMs` / `limiteSeguraTotalMs` | 10 000 / 60 000 | teto de "segurar pelas animações" |
 | `duracaoDistribuicaoMs` | calculado | espera fixa da distribuição |

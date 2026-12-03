@@ -1,0 +1,178 @@
+/* Rota /apresentacao (Apresentacao.jsx). Mesma estética do login arcade:
+   Silkscreen, ardósia escura, título creme com sombra vermelha. A mesa
+   dentro da moldura é a da partida de verdade, com o CSS dela. */
+
+.apr-raiz {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: radial-gradient(circle at 35% 50%, #232838, #0d0f14 72%);
+    color: #f3ead6;
+    font-family: Silkscreen, monospace;
+    user-select: none;
+}
+
+/* ---- Capa ---- */
+.apr-capa {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5vw;
+    padding-right: 8vw;
+}
+.apr-heroi {
+    --escala-heroi: 2.2;
+    position: relative;
+    width: 396px;
+    height: 396px;
+    flex: none;
+}
+.apr-heroi-fantasma {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+.apr-escala {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 180px;
+    height: 180px;
+    transform-origin: 0 0;
+}
+.apr-heroi-fantasma .apr-escala { transform: scale(var(--escala-heroi)); }
+/* Dentro do fantasminha (espaço de 180px ampliado por --escala-heroi): a
+   escala inversa devolve as cartas ao tamanho normal. `bottom` em unidades
+   do fantasminha: quanto maior, mais alto no corpo. */
+.apr-mao {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    z-index: 2;
+    width: 0;
+    height: 154px;
+    transform: scale(calc(1 / var(--escala-heroi)));
+    transform-origin: 0 100%;
+}
+.apr-mao-carta {
+    position: absolute;
+    left: -55px;
+    bottom: 0;
+    transform-origin: 50% 120%;
+}
+.apr-mao-carta-0 { transform: translateX(-62px) rotate(-14deg); }
+.apr-mao-carta-1 { transform: translateY(-14px); z-index: 1; }
+.apr-mao-carta-2 { transform: translateX(62px) rotate(14deg); }
+.apr-titulo-bloco { flex: none; }
+.apr-titulo {
+    margin: 0;
+    font: 400 clamp(56px, 9vw, 140px)/1.05 Silkscreen, monospace;
+    color: #f3ead6;
+    text-shadow: .06em .06em 0 #ff4b3e;
+}
+.apr-dica {
+    margin: 28px 0 0;
+    font-size: clamp(13px, 1.3vw, 18px);
+    color: #8fa0b5;
+    animation: apr-piscar 1.8s ease-in-out infinite;
+}
+
+@keyframes apr-piscar {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .35; }
+}
+
+/* ---- Carta que voa e vira moldura ---- */
+.apr-voo {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 110px;
+    height: 154px;
+    transform-origin: 50% 50%;
+    will-change: transform;
+    z-index: 5;
+}
+
+.apr-miolo {
+    position: fixed;
+    inset: 5vmin;
+    z-index: 6;
+    overflow: hidden;
+    background: #12151c;
+    border: 4px solid #0c0d11;
+    border-radius: 2vmin;
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, .6), 0 0 0 2px rgba(243, 234, 214, .15);
+    animation: apr-abrir .55s cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes apr-abrir {
+    from { clip-path: inset(50% 50% 50% 50% round 2vmin); }
+    to { clip-path: inset(0 0 0 0 round 2vmin); }
+}
+
+.apr-cena,
+.apr-saindo,
+.apr-entrando {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+}
+.apr-saindo { animation: apr-sair .45s ease-in forwards; }
+.apr-entrando { animation: apr-entrar .55s ease-out both; }
+@keyframes apr-sair {
+    to { opacity: 0; transform: translateX(-6vw); }
+}
+@keyframes apr-entrar {
+    from { opacity: 0; transform: translateX(6vw); }
+}
+
+.apr-fluxo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #171b22;
+}
+.apr-so-fluxo .apr-fluxo { position: absolute; inset: 0; }
+
+/* ---- Partida de verdade dentro da moldura (PartidaNaMoldura: iframe) ---- */
+.apr-partida-caixa {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+.apr-partida-quadro {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: block;
+    border: 0;
+    background: #0d0f14;
+    transform-origin: 0 0;
+}
+.apr-ritmo {
+    position: fixed;
+    left: 50%;
+    bottom: .9vmin;
+    z-index: 7;
+    transform: translateX(-50%);
+    padding: 3px 12px;
+    border: 2px solid #0c0d11;
+    border-radius: 6px;
+    background: rgba(12, 13, 17, .85);
+    color: #f3ead6;
+    font-size: clamp(10px, 1.1vmin + 4px, 15px);
+    white-space: nowrap;
+}
+
+@media (max-height: 640px), (max-width: 900px) {
+    .apr-heroi { --escala-heroi: 1.5; width: 270px; height: 270px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .apr-dica { animation: none; }
+}

@@ -29,7 +29,10 @@ Precisam continuar **puras** (sem `node:*`, sem banco, sem socket):
 
 - `conexao/limites.js`, `conexao/loja.js`, `conexao/chat/mensagensChat.js`
 - `bots/modelosBot.js`, `bots/rede.js`, `bots/observacao.js`
-- `game/*` usado pelo `/lab`
+- `game/*` usado pelo `/lab`, e `game/temposPadrao.js`
+
+O `GameController` e o `bots/BotBrain.js` não são puros, mas também rodam no
+navegador (`/apresentacao`): os imports de Node deles têm substituto (ver o par abaixo).
 
 ## Pares que andam juntos (mudou um, mude o outro)
 
@@ -40,6 +43,10 @@ Precisam continuar **puras** (sem `node:*`, sem banco, sem socket):
 | embaralhamento/rng/ordem de construção do baralho | `training/python/motor/rng.py`/`baralho.py`, `game/seed.test.js` e `training/python/test_seed.py` |
 | formato da observação/máscaras | `bots/observacao.js` ↔ `training/env_bridge.js` ↔ `training/python/harness_round1.py`/`harness_nativo.py` (e retreinar) |
 | duração de animação no front | `game/animacoesFront.js` |
+| `ATRASO_BOT_MS_PADRAO` (`game/temposPadrao.js`) | o "2s por padrão" em `conexao/PROTOCOLO.md` e a tabela do `GameController` em `docs/projeto/motor.md` |
+| `docs/apresentacao-agentes/fluxograma.html` | `npm run build` em `public/app` (a rota `/apresentacao` importa o arquivo) |
+| import de Node novo em `game/` ou `bots/BotBrain.js` | substituto em `public/app/src/apresentacao/motorNoNavegador/` e o plugin `motorNoNavegador` em `public/app/vite.config.js` (sem isso o build do front quebra) |
+| evento novo que o `socketServer` retransmite | `public/app/src/apresentacao/salaLocal.js` (a partida local da `/apresentacao` faz o mesmo papel) |
 | `PAUSA_VAZA_MS` (`meetfront1/Partida.jsx`) | `pausaVazaMs` em `game/GameController.js` |
 | sprites em `public/app/src/assets/chapeus/` | `CHAPEUS_LOJA` em `conexao/loja.js` e `calibracao-chapeus.csv` |
 | catálogo de bots / `bots/models/*.json` | `bots/modelosBot.js`, `tests/bots/modelosBot.test.js` |

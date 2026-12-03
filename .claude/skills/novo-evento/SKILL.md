@@ -50,7 +50,9 @@ resto. A mesa (`MesaExperimento.jsx`) só recebe `estado` e `acoes`. O front
 ainda usa o nome do evento como string: confira letra por letra com
 `conexao/eventos.js`. Remova o listener na limpeza do efeito e
 rode `npm run build` em `public/app`. Evento com animação: confira
-`game/animacoesFront.js`.
+`game/animacoesFront.js`. Evento da partida que o `socketServer` retransmite
+também entra em `public/app/src/apresentacao/salaLocal.js` (a partida local da
+rota `/apresentacao`).
 
 ## 6. Conferir e revisar
 
