@@ -14,7 +14,8 @@ SQLite; front-end React + Vite em `public/app/`; treino de bots em Python em
 ## Documentação
 
 A documentação para agentes fica em **[`docs/projeto/`](docs/projeto/README.md)**.
-Comece pelo índice e leia o arquivo da área que você vai tocar:
+Antes de alterar arquivos, leia o índice e o arquivo da área que você vai
+tocar (regra obrigatória em "Regras rápidas de trabalho"):
 
 | Arquivo | Conteúdo |
 |---|---|
@@ -67,10 +68,18 @@ Na prática, antes de encerrar qualquer tarefa que alterou arquivos:
    arquivos, caminhos relativos à raiz, sem prometer coisas que o código não
    faz. Se encontrar documentação errada mesmo fora do escopo da tarefa,
    corrija ou avise.
+6. **No resumo final**, liste os arquivos de documentação que mudaram ou, se
+   nenhum precisou mudar, diga por quê.
 
 ## Regras rápidas de trabalho
 
-- Leia `docs/projeto/convencoes.md` antes de mudar código.
+- **Leia a documentação antes de editar** — em toda tarefa que vai alterar
+  arquivos, antes da primeira edição, leia `docs/projeto/README.md`,
+  `docs/projeto/convencoes.md` e o arquivo de `docs/projeto/` de cada área que
+  vai tocar (tabela acima). Vale mesmo quando uma busca já achou o lugar e a
+  mudança é de uma linha: a busca acha onde mexer; a doc diz o que muda junto e
+  qual documentação atualizar. Diga em uma linha quais arquivos vai ler e por
+  quê. Pergunta ou leitura sem mudança não precisa.
 - **Backlog sempre que der** — `docs/backlog.md` é a lista do que falta, e toda
   leitura ou edição dele passa pela skill `backlog` (carregue antes, mesmo
   para uma mudança pequena). Antes de executar ou recomendar uma mudança:
