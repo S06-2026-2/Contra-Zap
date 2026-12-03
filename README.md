@@ -12,10 +12,11 @@ produção, hospedada no Railway. Basta abrir no navegador, criar uma conta (ou
 entrar como convidado) e chamar os amigos pra uma sala. Saúde do servidor:
 [`/health`](https://contrazap.up.railway.app/health).
 
-> O deploy é automático, mas noturno: todo dia às 03:00 (horário de Brasília)
-> o workflow `.github/workflows/deploy-noturno.yml` publica a `main` no Railway
-> se houver commit novo desde o último deploy e o CI estiver verde nele (também
-> dá pra disparar à mão pela aba Actions). Rodar localmente (abaixo) só é
+> O deploy é automático: quando o CI termina verde num push na `main` (ex.:
+> merge de PR), o workflow `.github/workflows/deploy.yml` publica a `main` no
+> Railway — uns 5 minutos depois do merge. Ele também roda toda noite como
+> reserva e pode ser disparado à mão pela aba Actions. Para voltar à versão
+> anterior existe o `.github/workflows/rollback.yml`. Rodar localmente (abaixo) só é
 > necessário pra desenvolver.
 
 ## Pré-requisitos

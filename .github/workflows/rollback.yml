@@ -1,0 +1,106 @@
+# Rollback da produção no Railway.
+#
+# Só à mão (aba Actions, "Run workflow", ou `gh workflow run rollback.yml`).
+# Publica de novo um commit que já esteve no ar — por padrão a tag
+# "deploy-anterior", que o deploy.yml move a cada publicação — sem esperar CI:
+# esse commit já passou por ele quando foi deployado. Leva ~1 min.
+#
+# Depois de publicar:
+#   - "ultimo-deploy" passa a apontar para o commit restaurado;
+#   - "rollback-para" = commit restaurado; "rollback-de" = o que estava no ar
+#     (se já havia rollback em aberto, "rollback-de" fica como estava).
+# Essas duas tags travam o deploy.yml até a main ter um revert de cada merge
+# do intervalo (a skill `rollback` abre esse PR). Sem o revert, o próximo
+# deploy publicaria de novo o que foi desfeito.
+#
+# Usa o mesmo secret RAILWAY_TOKEN e a mesma variável RAILWAY_SERVICE do deploy.
+name: Rollback (Railway)
+
+on:
+  workflow_dispatch:
+    inputs:
+      alvo:
+        description: 'Commit ou tag para voltar (vazio = deploy-anterior)'
+        type: string
+        required: false
+        default: ''
+
+# Mesmo grupo do deploy.yml: nunca os dois ao mesmo tempo.
+concurrency:
+  group: deploy-railway
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # mover as tags de deploy e de rollback
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Resolver o que está no ar e para onde voltar
+        id: alvo
+        env:
+          ALVO_PEDIDO: ${{ inputs.alvo }}
+        run: |
+          git rev-parse -q --verify refs/tags/ultimo-deploy >/dev/null \
+            || { echo "::error::Não há tag ultimo-deploy: nada foi deployado por workflow ainda."; exit 1; }
+          ATUAL=$(git rev-parse ultimo-deploy)
+          REF="${ALVO_PEDIDO:-deploy-anterior}"
+          ALVO=$(git rev-parse -q --verify "$REF^{commit}") \
+            || { echo "::error::'$REF' não existe (sem deploy-anterior? informe o alvo)."; exit 1; }
+          if [ "$ALVO" = "$ATUAL" ]; then
+            echo "::error::$REF ($ALVO) já é o que está no ar."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$ALVO" "$ATUAL"; then
+            echo "::warning::$ALVO não é ancestral do que está no ar ($ATUAL)."
+          fi
+          echo "atual=$ATUAL" >> "$GITHUB_OUTPUT"
+          echo "alvo=$ALVO"   >> "$GITHUB_OUTPUT"
+          echo "Voltando $ATUAL -> $ALVO ($REF). Desfeito:"
+          git log --first-parent --oneline "$ALVO..$ATUAL"
+
+      - name: Trocar para o commit alvo
+        run: git checkout --detach "${{ steps.alvo.outputs.alvo }}"
+
+      - name: Instalar Railway CLI
+        run: npm install -g @railway/cli
+
+      - name: Publicar o commit alvo no Railway
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          SERVICO: ${{ vars.RAILWAY_SERVICE || '829834e1-ed55-4535-b350-7659c8322830' }}
+        run: |
+          test -n "$RAILWAY_TOKEN" || { echo "::error::Secret RAILWAY_TOKEN não configurado"; exit 1; }
+          echo "serviço alvo: $SERVICO"
+          railway up --service "$SERVICO" --ci
+
+      - name: Marcar o rollback e travar o deploy
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          ATUAL="${{ steps.alvo.outputs.atual }}"
+          ALVO="${{ steps.alvo.outputs.alvo }}"
+          TAGS="refs/tags/ultimo-deploy refs/tags/rollback-para"
+          if ! git rev-parse -q --verify refs/tags/rollback-de >/dev/null; then
+            git tag rollback-de "$ATUAL"
+            TAGS="$TAGS refs/tags/rollback-de"
+          fi
+          git tag -f rollback-para "$ALVO"
+          git tag -f ultimo-deploy "$ALVO"
+          git push -f origin $TAGS
+          {
+            echo "### Rollback publicado"
+            echo "- no ar agora: \`$ALVO\`"
+            echo "- desfeito (precisa de revert na main antes do próximo deploy):"
+            echo '```'
+            git log --first-parent --oneline "$ALVO..$(git rev-parse rollback-de)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

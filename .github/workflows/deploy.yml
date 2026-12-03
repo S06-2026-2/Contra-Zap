@@ -1,0 +1,221 @@
+# Deploy no Railway.
+#
+# Existe porque o deploy automático do Railway não funciona em repositório de
+# organização do GitHub. Publica a main no Railway quando há commit novo desde
+# o último deploy (tag "ultimo-deploy") E o CI está verde nesse commit.
+#
+# Gatilhos:
+#   - workflow_run: assim que o CI termina verde num push na main (ex.: merge de
+#     PR). É o caminho normal: o merge chega à produção em ~5 min.
+#   - schedule: todo dia às 03:00 de Brasília, como reserva (o GitHub atrasa o
+#     cron em horas; não conte com o horário).
+#   - workflow_dispatch: à mão pela aba Actions, com a opção "forcar".
+#
+# Trava de rollback: o workflow rollback.yml cria as tags "rollback-de" (o que
+# estava no ar) e "rollback-para" (o que voltou). Enquanto a main ainda tiver
+# algum merge desse intervalo sem revert, o deploy é pulado — senão a mudança
+# desfeita voltaria no próximo deploy. Quando o revert chega na main, o deploy
+# segue e apaga as duas tags. "forcar" ignora a trava (sem apagar as tags).
+#
+# Ao publicar, move "deploy-anterior" para o que estava no ar e "ultimo-deploy"
+# para o commit novo; o rollback.yml volta para "deploy-anterior" por padrão.
+#
+# Precisa do secret RAILWAY_TOKEN (Project Token do Railway) e, opcionalmente,
+# da variável RAILWAY_SERVICE (já tem o ID do serviço como padrão).
+name: Deploy (Railway)
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  schedule:
+    # GitHub Actions usa UTC: 06:00 UTC = 03:00 em Brasília (UTC-3, sem horário de verão).
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+    inputs:
+      forcar:
+        description: 'Deployar mesmo sem commit novo, sem CI verde ou com trava de rollback'
+        type: boolean
+        default: false
+
+# Um deploy ou rollback por vez (o rollback.yml usa o mesmo grupo).
+concurrency:
+  group: deploy-railway
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # mover as tags de deploy
+  checks: read      # ler o resultado do CI
+
+jobs:
+  deploy:
+    # Pelo workflow_run, só quando o CI passou num push (não em PR).
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Há commit novo desde o último deploy?
+        id: novidade
+        env:
+          CI_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          ATUAL=$(git rev-parse HEAD)
+          if git rev-parse -q --verify refs/tags/ultimo-deploy >/dev/null; then
+            ULTIMO=$(git rev-parse ultimo-deploy)
+          else
+            ULTIMO=""
+          fi
+          echo "atual=$ATUAL"   >> "$GITHUB_OUTPUT"
+          echo "ultimo=$ULTIMO" >> "$GITHUB_OUTPUT"
+          if [ -n "$CI_SHA" ] && [ "$CI_SHA" != "$ATUAL" ]; then
+            # Outro merge entrou depois: o CI dele dispara o deploy certo.
+            echo "mudou=false" >> "$GITHUB_OUTPUT"
+            echo "A main já avançou ($CI_SHA -> $ATUAL); o CI do commit novo faz o deploy."
+          elif [ "$ATUAL" = "$ULTIMO" ]; then
+            echo "mudou=false" >> "$GITHUB_OUTPUT"
+            echo "Sem commit novo (HEAD=$ATUAL já foi deployado)."
+          else
+            echo "mudou=true" >> "$GITHUB_OUTPUT"
+            echo "Commit novo: ${ULTIMO:-<nenhum deploy anterior>} -> $ATUAL"
+          fi
+
+      - name: Há rollback travando o deploy?
+        id: trava
+        run: |
+          if ! git rev-parse -q --verify refs/tags/rollback-de >/dev/null; then
+            echo "travado=false"   >> "$GITHUB_OUTPUT"
+            echo "destravar=false" >> "$GITHUB_OUTPUT"
+            echo "Sem trava de rollback."
+            exit 0
+          fi
+          DE=$(git rev-parse rollback-de)
+          PARA=$(git rev-parse rollback-para)
+          # Cada commit de primeiro nível desfeito pelo rollback (os merges de
+          # PR) precisa ter um revert na main depois dele.
+          FALTAM=""
+          for C in $(git rev-list --first-parent "$PARA..$DE"); do
+            if ! git log --format=%B "$DE..HEAD" | grep -q "This reverts commit $C"; then
+              FALTAM="$FALTAM $C"
+            fi
+          done
+          if [ -n "$FALTAM" ]; then
+            echo "travado=true"    >> "$GITHUB_OUTPUT"
+            echo "destravar=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Deploy travado por rollback: falta revert na main de:$FALTAM"
+          else
+            echo "travado=false"   >> "$GITHUB_OUTPUT"
+            echo "destravar=true"  >> "$GITHUB_OUTPUT"
+            echo "Tudo que o rollback desfez já foi revertido na main; a trava sai neste deploy."
+          fi
+
+      - name: CI está verde nesse commit?
+        id: ci
+        if: steps.novidade.outputs.mudou == 'true' || inputs.forcar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SHA="${{ steps.novidade.outputs.atual }}"
+          # Conclusão de todos os check-runs do commit, exceto os de deploy e rollback.
+          RESUMO=$(gh api "repos/${{ github.repository }}/commits/$SHA/check-runs?per_page=100" \
+            --jq '[.check_runs[] | select(.name != "deploy" and .name != "rollback")] | {total: length, ruins: [.[] | select(.conclusion != "success" and .conclusion != "skipped")] | length}')
+          echo "check-runs: $RESUMO"
+          TOTAL=$(echo "$RESUMO" | jq .total)
+          RUINS=$(echo "$RESUMO" | jq .ruins)
+          if [ "$TOTAL" -gt 0 ] && [ "$RUINS" -eq 0 ]; then
+            echo "verde=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "verde=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::CI não está verde (ou ainda não rodou) em $SHA — deploy pulado."
+          fi
+
+      - name: Decidir
+        id: decisao
+        run: |
+          if [ "${{ inputs.forcar == true }}" = "true" ]; then
+            SEGUIR=true
+          elif [ "${{ steps.novidade.outputs.mudou }}" = "true" ] \
+            && [ "${{ steps.ci.outputs.verde }}" = "true" ] \
+            && [ "${{ steps.trava.outputs.travado }}" = "false" ]; then
+            SEGUIR=true
+          else
+            SEGUIR=false
+          fi
+          echo "seguir=$SEGUIR" >> "$GITHUB_OUTPUT"
+          echo "deploy: $SEGUIR"
+
+      - name: Instalar Railway CLI
+        if: steps.decisao.outputs.seguir == 'true'
+        run: npm install -g @railway/cli
+
+      - name: Validar RAILWAY_TOKEN (diagnóstico)
+        if: steps.decisao.outputs.seguir == 'true'
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: |
+          # Pergunta direto pra API do Railway de quem é o token. Project Token
+          # responde com projectId/environmentId; qualquer outro tipo dá erro.
+          echo "tamanho do token: ${#RAILWAY_TOKEN} caracteres"
+          RESP=$(curl -sS https://backboard.railway.com/graphql/v2 \
+            -H "Project-Access-Token: $RAILWAY_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d '{"query":"{ projectToken { projectId environmentId } }"}')
+          echo "$RESP" | jq .
+          echo "$RESP" | jq -e '.data.projectToken.projectId' >/dev/null \
+            || { echo "::error::O Railway não reconhece esse valor como Project Token"; exit 1; }
+          # Lista os serviços do projeto: o valor de RAILWAY_SERVICE tem que ser
+          # exatamente um destes nomes (ou o id).
+          PROJETO=$(echo "$RESP" | jq -r '.data.projectToken.projectId')
+          curl -sS https://backboard.railway.com/graphql/v2 \
+            -H "Project-Access-Token: $RAILWAY_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d "{\"query\":\"{ project(id: \\\"$PROJETO\\\") { name services { edges { node { id name } } } } }\"}" \
+            | jq '.data.project | {projeto: .name, servicos: [.services.edges[].node]}'
+
+      - name: Deploy no Railway
+        id: deploy
+        if: steps.decisao.outputs.seguir == 'true'
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          # ID do serviço "Contra-Zap" (não é segredo). A variável RAILWAY_SERVICE,
+          # se existir, tem prioridade.
+          SERVICO: ${{ vars.RAILWAY_SERVICE || '829834e1-ed55-4535-b350-7659c8322830' }}
+        run: |
+          test -n "$RAILWAY_TOKEN" || { echo "::error::Secret RAILWAY_TOKEN não configurado"; exit 1; }
+          echo "serviço alvo: $SERVICO"
+          # O Project Token já fixa projeto e ambiente, então NÃO se passa
+          # --environment (com token de projeto isso pode dar "Service not found").
+          # --ci: acompanha o build e falha o job se o deploy falhar.
+          railway up --service "$SERVICO" --ci
+
+      - name: Marcar commit como deployado
+        if: steps.deploy.outcome == 'success'
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          ATUAL="${{ steps.novidade.outputs.atual }}"
+          ULTIMO="${{ steps.novidade.outputs.ultimo }}"
+          TAGS="refs/tags/ultimo-deploy"
+          if [ -n "$ULTIMO" ] && [ "$ULTIMO" != "$ATUAL" ]; then
+            git tag -f deploy-anterior "$ULTIMO"
+            TAGS="$TAGS refs/tags/deploy-anterior"
+          fi
+          git tag -f ultimo-deploy "$ATUAL"
+          git push -f origin $TAGS
+          if [ "${{ steps.trava.outputs.destravar }}" = "true" ]; then
+            git push origin :refs/tags/rollback-de :refs/tags/rollback-para
+            echo "Trava de rollback removida."
+          fi
+          {
+            echo "### Deploy publicado"
+            echo "- no ar: \`$ATUAL\`"
+            echo "- anterior: \`${ULTIMO:-nenhum}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

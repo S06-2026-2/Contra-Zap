@@ -72,7 +72,8 @@ checklist. A revisão não substitui o CI nem a revisão humana do PR.
 ## Git e entrega
 
 - Branch padrão `main`; trabalhe em branch e abra PR (o CI roda em PR).
-- Deploy é noturno a partir da `main` com CI verde (ver [infra.md](infra.md)).
+- Merge na `main` com CI verde vai para produção em ~5 min; rollback pela skill
+  `rollback` (ver [infra.md](infra.md)).
 - Não commitar `banco.sqlite*`, `jwt.secret`, `.env`, `public/dist/`,
   artefatos de treino.
 - `banco.json` tem senhas de fixture em texto puro — só pra dev/teste.

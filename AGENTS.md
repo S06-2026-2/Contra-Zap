@@ -34,7 +34,7 @@ Fontes de verdade que continuam valendo (a doc acima aponta para elas, não
 as substitui): `conexao/PROTOCOLO.md` (contrato socket.io),
 `conexao/eventos.js`, `docs/asyncapi.yaml`, `README.md`, `DEV.md`,
 `docs/backlog.md` (o que falta fazer), e as skills em `.claude/skills/`
-(`testes`, `devops`, `mudar-regra`, `novo-evento`, `backlog` e a externa `find-skills`, instalada com `npx skills` e travada em
+(`testes`, `devops`, `mudar-regra`, `novo-evento`, `backlog`, `rollback` e a externa `find-skills`, instalada com `npx skills` e travada em
 `skills-lock.json` — ver "Skills e agentes" em `docs/projeto/visao-geral.md`).
 
 ## Regra obrigatória: documentação acompanha o código
@@ -99,4 +99,6 @@ Na prática, antes de encerrar qualquer tarefa que alterou arquivos:
 - Front: mudanças em `public/app/src` só aparecem no servidor depois de
   `npm run build` em `public/app` (ou use `npm run dev` na 5173).
 - Não commite `banco.sqlite*`, `jwt.secret`, `.env`, `public/dist/` nem
-  artefatos de treino. Trabalhe em branch; a `main` é deployada toda noite.
+  artefatos de treino. Trabalhe em branch; todo merge na `main` com CI verde
+  vai para produção em ~5 min (`deploy.yml`). Para desfazer um deploy, use a
+  skill `rollback`.

@@ -68,7 +68,7 @@ tests/             testes automatizados (ver testes.md)
 docs/              specs da API (OpenAPI/AsyncAPI), playground (npm run docs) e esta documentação
 docs/apresentacao-agentes/  roteiros e fluxogramas das apresentações sobre skills e agentes (`-2` é a continuação)
 postman/           coleção do /health + guia de exploração do socket.io
-.github/workflows/ CI (ci.yml) e deploy noturno (deploy-noturno.yml)
+.github/workflows/ CI (ci.yml), deploy após o CI (deploy.yml) e rollback (rollback.yml)
 .claude/skills/    skills do projeto e a externa find-skills (ver abaixo)
 .claude/agents/    subagentes: revisor (ver abaixo)
 skills-lock.json   lock das skills externas instaladas com `npx skills add`
@@ -112,6 +112,7 @@ Skills ficam em `.claude/skills/<nome>/SKILL.md`. As do próprio projeto:
 | `mudar-regra` | mudar regra do jogo nos dois motores e nas réplicas |
 | `novo-evento` | criar ou mudar evento do protocolo |
 | `backlog` | consultar, atualizar e limpar o `docs/backlog.md` |
+| `rollback` | desfazer o último deploy no Railway e abrir o PR de revert |
 
 Subagentes ficam em `.claude/agents/<nome>.md`. Só há o `revisor`, de leitura;
 como chamar está em "Revisão por agente" no [convencoes.md](convencoes.md).
