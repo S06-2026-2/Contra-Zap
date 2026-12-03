@@ -754,7 +754,7 @@ quando a sessão acaba (`convidado: true`).
 
 - `minhaCarteira` — payload `{}`; ack `{ ok: true, ...carteira }`.
 - `comprarItem` — payload `{ tipo: 'cor' | 'chapeu', valor }`; desconta o
-  preço (`PRECO_COR` 20, `PRECO_CHAPEU` 50), guarda pra sempre e já equipa.
+  preço (`PRECO_COR` 10, `PRECO_CHAPEU` 50), guarda pra sempre e já equipa.
   Ack `{ ok: true, ...carteira }`. Erros: `ITEM_INVALIDO`,
   `ITEM_JA_COMPRADO`, `SALDO_INSUFICIENTE`.
 - `equiparItem` — payload `{ tipo, valor }`; troca o equipado por um item
