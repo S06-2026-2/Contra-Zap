@@ -99,7 +99,7 @@ export class Jogador {
     }
 
     // Espera a MINHA vez de apostar (a ordem é sorteada; se um bot vem antes,
-    // ele leva ~2s) — é quando a placa "Apostar" aparece na mão — e aposta
+    // ele leva ~4s) — é quando a placa "Apostar" aparece na mão — e aposta
     // `valor` pelo pop-up. Se `valor` fecharia a soma das vazas (só acontece
     // com o último a apostar), o pop-up trava o botão; se o servidor recusar
     // mesmo assim, o pop-up continua aberto. Nos dois casos tenta

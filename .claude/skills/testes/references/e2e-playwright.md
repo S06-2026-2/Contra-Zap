@@ -53,7 +53,7 @@ paralelo). Ambas fecham os contextos no fim.
 3. **Tempos de produção.** Não foi preciso expor `tempoTurnoMs` etc. por
    variável de ambiente: o teste começa a partida pelo botão do adm e
    responde aos turnos na hora. O único tempo que se paga é o `atrasoBotMs`
-   de 2s por ação do bot — daí `expect.timeout` de 15s e `timeout` de 60s.
+   de 4s por ação do bot — daí `expect.timeout` de 15s e `timeout` de 60s.
 4. **Build na hora.** `public/dist` não é versionado: localmente o
    `webServer` builda antes de subir; no CI o E2E roda contra a imagem
    Docker (`E2E_SERVIDOR_EXTERNO=true`), que builda o front dentro dela.

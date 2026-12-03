@@ -3334,7 +3334,7 @@ export default function MesaExperimento({ estado, acoes }) {
     //     iniciarRodadaNova) pode muito bem ainda estar de pé quando a
     //     PRIMEIRA vaza da rodada se resolve: o servidor não espera a
     //     animação de distribuir/apostar do cliente terminar pra seguir
-    //     jogando (bots respondem em ~2s cada, ver atrasoBotMs), então com
+    //     jogando (bots respondem em ~4s cada, ver atrasoBotMs), então com
     //     uma mão grande (mais assentos/mais cartas) o cliente pode ainda
     //     estar entregando carta quando a primeira vaza já fechou de
     //     verdade. Tocar a revelação (que mexe na mesa/baralho/z-index)

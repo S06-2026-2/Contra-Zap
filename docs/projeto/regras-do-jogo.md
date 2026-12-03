@@ -11,8 +11,8 @@ uma regra aqui no código, mude também o motor Python
   valores em ordem crescente de força `4 5 6 7 Q J K A 2 3` (`valorInt` 0..9).
 - Uma rodada usa `jogadores_vivos × cartas_por_mão + 1` (a vira). Se não cabe
   em 40, junta mais baralhos (`numBaralho = ceil(numCards / 40)`); cada carta
-  sabe de qual baralho físico veio (`numeroBaralho`, o front desenha verso
-  diferente).
+  sabe de qual baralho físico veio (`numeroBaralho`; o front desenha o mesmo
+  verso azul em todas, `.carta-exp-verso` em `public/app/src/index.css`).
 - `randomShuffle`: `true` = embaralha o monte inteiro junto; `false` =
   embaralha cada baralho separado e empilha.
 

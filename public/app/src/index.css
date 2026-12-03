@@ -3222,7 +3222,7 @@ button.secundario {
    independente do naipe (a carta virada não revela nada). */
 .carta-exp-verso {
     background:
-        repeating-linear-gradient(45deg, #7a1f2b, #7a1f2b 6px, #5c1620 6px, #5c1620 12px);
+        repeating-linear-gradient(45deg, #1f4e8c, #1f4e8c 6px, #163a6b 6px, #163a6b 12px);
     border-color: #2a2a2a;
 }
 

@@ -4,4 +4,4 @@
 
 // Pausa antes de cada aposta ou jogada decidida por bots/BotBrain.js (ver
 // atrasoBotMs no GameController). Também citado em conexao/PROTOCOLO.md.
-export const ATRASO_BOT_MS_PADRAO = 2_000;
+export const ATRASO_BOT_MS_PADRAO = 4_000;

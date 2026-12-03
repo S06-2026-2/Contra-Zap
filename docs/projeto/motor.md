@@ -50,7 +50,7 @@ default de produção; testes passam valores curtos):
 | `tempoTurnoMs` | 20 000 | tempo por turno antes do automático |
 | `limiteInatividadeMs` | 90 000 | sem ação real → socket expulso da sala |
 | `tempoReservaMs` | 150 000 | vaga reservada pra reconectar |
-| `atrasoBotMs` | 2 000 (`ATRASO_BOT_MS_PADRAO`) | pausa antes do bot decidir (pra UI acompanhar) |
+| `atrasoBotMs` | 4 000 (`ATRASO_BOT_MS_PADRAO`) | pausa antes do bot decidir (pra UI acompanhar) |
 | `pausaVazaMs` / `pausaRodadaMs` | 1 600 / 2 000 | folga entre vazas / rodadas pras animações |
 | `limiteSeguraMs` / `limiteSeguraTotalMs` | 10 000 / 60 000 | teto de "segurar pelas animações" |
 | `duracaoDistribuicaoMs` | calculado | espera fixa da distribuição |

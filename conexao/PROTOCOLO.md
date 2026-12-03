@@ -275,7 +275,7 @@ assim que a sala nasce, na ordem de entrada normal — se isso já lotar a
 sala, a partida é agendada na hora, igual qualquer `entrarSala` que lote.
 Bots não têm socket: não aparecem em `jogadorPorSocket`, nunca desconectam
 nem reconectam, e cada turno deles é decidido por `bots/BotBrain.js` e
-jogado depois de uma pausa de `atrasoBotMs` (2s por padrão), sem esperar
+jogado depois de uma pausa de `atrasoBotMs` (4s por padrão), sem esperar
 `tempoTurnoMs` (ver `PlayerGame.bot`).
 `modeloBot` escolhe QUAL bot decide essas jogadas — um dos ids de
 `bots/modelosBot.js`: `'iniciante'` (heurístico, sem rede), `'classico'`
@@ -527,7 +527,7 @@ existir bot. Só quando isso realmente acumula o suficiente pra estourar
 `limiteInatividadeMs` (várias faltas seguidas, não uma só) é que ele é
 considerado desconectado de verdade — expulsa o socket da sala **e** liga a
 flag `bot` (`PlayerGame.bot`): a partir daí esse assento para de esperar
-`tempoTurnoMs` e joga na hora, com uma pausa de `atrasoBotMs` (2s por
+`tempoTurnoMs` e joga na hora, com uma pausa de `atrasoBotMs` (4s por
 padrão, mesma pausa de um bot de verdade — ver `GameController`) só pra não
 resolver a vaza inteira instantaneamente. As flags só desligam quando ele
 manda `jogarCarta`/`apostar` de novo com sucesso, ou reconecta (ver

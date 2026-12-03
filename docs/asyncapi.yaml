@@ -1226,7 +1226,7 @@ components:
             description: |
               Quanto falta até o automático agir. Para bot é o `atrasoBotMs`
               (pausa antes de decidir), não um prazo perdível.
-            examples: [20000, 2000]
+            examples: [20000, 4000]
     EvFichasGanhas:
       name: EvFichasGanhas
       title: Recompensa da colocação (privado)

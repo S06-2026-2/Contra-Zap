@@ -37,7 +37,7 @@ Defaults aplicados por `subirServidor`:
 |---|---|---|---|
 | `tempoEsperaInicioMs` | `30_000` | 15s | alto de propósito: nada começa sozinho; use `forcarInicio` |
 | `tempoTurnoMs` | `2_000` | 20s | suba pra `10_000` quando o assunto não for timeout |
-| `atrasoBotMs` | `5` | 2s | bot não precisa de pausa cosmética em teste |
+| `atrasoBotMs` | `5` | 4s | bot não precisa de pausa cosmética em teste |
 | `limiteInatividadeMs` | `90_000` | 90s | encolha só em teste de expulsão |
 | `tempoReservaMs` | `150_000` | 150s | encolha só em teste de vaga expirada |
 | `chatCooldownMs` | `3_000` | 3s | use `0` pra testar conteúdo, valor curto pra testar o cooldown |

@@ -41,7 +41,7 @@ export default defineConfig({
     // Rede + navegador: um retry legítimo no CI. Localmente, zero — um teste
     // intermitente tem que aparecer intermitente pra ser consertado.
     retries: process.env.CI ? 1 : 0,
-    // A escolha da vez é sorteada e cada bot leva 2s pra agir (produção):
+    // A escolha da vez é sorteada e cada bot leva 4s pra agir (produção):
     // uma partida até a fase de cartas leva alguns segundos por natureza.
     timeout: 60_000,
     expect: { timeout: 15_000 },
