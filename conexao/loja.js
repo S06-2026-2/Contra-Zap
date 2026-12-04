@@ -7,7 +7,7 @@
 // Toda conta (e todo convidado) começa com isso.
 export const FICHAS_INICIAIS = 100;
 
-export const PRECO_COR = 20;
+export const PRECO_COR = 10;
 export const PRECO_CHAPEU = 50;
 
 // Cor = matiz (em graus) do tom pastel do fantasminha, andando de
